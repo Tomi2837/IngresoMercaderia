@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Orden de compra - Registro de ingresos</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    @page {
+      size: A4;
+      margin: 0;
+    }
+
+    body {
+      margin: 0;
+      background: #dfe3f4;
+      font-family: Arial, sans-serif;
+      color: #1f2329;
+    }
+
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px;
+      background: #20232a;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.25);
+    }
+
+    .toolbar button {
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      background: #ffffff;
+      color: #20232a;
+    }
+
+    .sheet {
+      width: 210mm;
+      height: 297mm;
+      box-sizing: border-box;
+      margin: 18px auto;
+      padding: 10mm 13mm;
+      background: #ffffff;
+      page-break-after: always;
+      box-shadow: 0 0 18px rgba(0,0,0,0.2);
+      position: relative;
+    }
+
+    .doc-frame {
+      border: 1px solid #5b5f66;
+      padding: 0;
+    }
+
+    .top {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      border-bottom: 5px solid #20232a;
+      min-height: 37mm;
+    }
+
+    .brand {
+      padding: 5mm 4mm 2mm 6mm;
+    }
+
+    .logo-row {
+      height: 17mm;
+      display: flex;
+      align-items: center;
+    }
+
+    .logo-row img {
+      max-width: 58mm;
+      max-height: 15mm;
+      object-fit: contain;
+    }
+
+    .logo-fallback {
+      display: none;
+      font-size: 28px;
+      font-style: italic;
+      font-weight: 900;
+      letter-spacing: -1px;
+    }
+
+    .company {
+      margin-top: 2mm;
+      font-size: 9px;
+      line-height: 1.16;
+      font-weight: 700;
+    }
+
+    .company a {
+      color: #0d5db8;
+      text-decoration: none;
+      font-size: 8px;
+    }
+
+    .doc-head {
+      position: relative;
+      padding: 5mm 4mm 2mm 3mm;
+      text-align: right;
+    }
+
+    .doc-title {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: -0.6px;
+      margin-bottom: 4mm;
+    }
+
+    .doc-code {
+      font-size: 9px;
+      font-weight: 900;
+      margin-bottom: 6mm;
+    }
+
+    .cuit {
+      display: inline-block;
+      text-align: center;
+      border: 1px solid #444;
+      min-width: 40mm;
+      padding: 1mm 2mm;
+      font-size: 8px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .cuit strong {
+      display: block;
+      font-size: 11px;
+      margin-bottom: 1mm;
+    }
+
+    .copy-label {
+      position: absolute;
+      right: 4mm;
+      bottom: 1.5mm;
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .bar {
+      background: #20232a;
+      color: #ffffff;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      padding: 1.2mm;
+    }
+
+    .provider {
+      padding: 2.5mm 6mm 3mm;
+      border-bottom: 1px solid #2f343b;
+    }
+
+    .line {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15mm;
+      align-items: center;
+      margin-bottom: 2mm;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .line:last-child {
+      margin-bottom: 0;
+    }
+
+    .inline-field {
+      display: flex;
+      align-items: center;
+      gap: 2mm;
+      min-height: 6mm;
+    }
+
+    .inline-field.wide {
+      grid-column: 1 / 3;
+    }
+
+    .field {
+      flex: 1;
+      min-height: 5mm;
+      border: 1px solid #58a8d5;
+      background: #e5f7ff;
+      box-sizing: border-box;
+      padding: 0.8mm 1.5mm;
+      font-size: 11px;
+      font-weight: 700;
+      color: #111;
+    }
+
+    .field.short {
+      flex: 0 0 30mm;
+    }
+
+    .number-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 1mm;
+      font-weight: 900;
+    }
+
+    .number-box {
+      min-width: 19mm;
+      height: 5mm;
+      border: 1px solid #3ca6db;
+      background: #dff5ff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 900;
+      box-sizing: border-box;
+    }
+
+    .items-area {
+      padding: 5mm 6mm 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    th {
+      background: #20232a;
+      color: #ffffff;
+      font-size: 11px;
+      height: 7mm;
+      text-align: center;
+      font-weight: 900;
+      border: 1px solid #20232a;
+    }
+
+    th.qty,
+    td.qty {
+      width: 36mm;
+      text-align: center;
+    }
+
+    td {
+      height: 8.1mm;
+      background: #e5f7ff;
+      border: 1px solid #1681b0;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 0 2mm;
+      box-sizing: border-box;
+    }
+
+    .bottom-bar {
+      height: 3mm;
+      background: #20232a;
+      margin-top: 2mm;
+    }
+
+    .footer {
+      padding: 5mm 6mm 0;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .footer-line {
+      display: flex;
+      align-items: center;
+      gap: 2mm;
+      margin-top: 5mm;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18mm;
+      margin-top: 9mm;
+    }
+
+    .signature {
+      display: flex;
+      align-items: center;
+      gap: 2mm;
+    }
+
+    .sign-line {
+      flex: 1;
+      border-bottom: 1px solid #1f2329;
+      height: 5mm;
+    }
+
+    .orden-bottom {
+      margin-top: 3mm;
+      font-size: 10px;
+      font-weight: 900;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+      }
+
+      .toolbar {
+        display: none;
+      }
+
+      .sheet {
+        margin: 0;
+        box-shadow: none;
+        page-break-after: always;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <button onclick="window.print()">Imprimir 3 copias</button>
+  </div>
+
+  <div id="documents"></div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+
+    function param(name) {
+      return params.get(name) || "";
+    }
+
+    function pad4(value) {
+      const clean = String(value || "").trim();
+      if (!clean) return "";
+      return ("0000" + clean).slice(-4);
+    }
+
+    function formatDate(value) {
+      const clean = String(value || "").trim();
+      const match = clean.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (!match) return clean;
+      return match[3] + "/" + match[2] + "/" + match[1];
+    }
+
+    const data = {
+      nombre: param("nombre"),
+      fecha: formatDate(param("fecha")),
+      orden: pad4(param("orden") || param("IdUnico") || param("idOrden")),
+      lote: pad4(param("lote") || param("IdLote") || param("idLote"))
+    };
+
+    const items = [];
+
+    for (let i = 1; i <= 12; i++) {
+      const descripcion = param("descripcion" + i);
+      const cantidad = param("cantidad" + i);
+
+      if (descripcion || cantidad) {
+        items.push({
+          descripcion: descripcion,
+          cantidad: cantidad
+        });
+      }
+    }
+
+    function createPage(config) {
+      const isCompra = config.tipo === "compra";
+
+      const page = document.createElement("section");
+      page.className = "sheet";
+
+      page.innerHTML = `
+        <div class="doc-frame">
+          <div class="top">
+            <div class="brand">
+              <div class="logo-row">
+                <img src="logo-muffler.png" alt="Muffler" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                <div class="logo-fallback">Muffler</div>
+              </div>
+
+              <div class="company">
+                Muffler S.R.L<br>
+                Anastasio González 5571 Villa Libertad<br>
+                Pcia. Bs. As. Argentina<br>
+                <a href="#">Administracion@muffler.com.ar</a><br>
+                <a href="#">Muffler.com.ar</a>
+              </div>
+            </div>
+
+            <div class="doc-head">
+              <div class="doc-title">${isCompra ? "ORDEN DE COMPRA" : "REGISTRO DE INGRESOS"}</div>
+              <div class="doc-code">F05-P03</div>
+
+              <div class="cuit">
+                <strong>C.U.I.T: 30-71793740-2</strong>
+                IVA RESPONSABLE INSCRIPTO<br>
+                Ing. Brutos Conv. Mult. N° 30-71793740-2<br>
+                Inicio de act. 01/11/2023
+              </div>
+
+              <div class="copy-label">${config.copia}</div>
+            </div>
+          </div>
+
+          <div class="bar">DATOS DEL PROVEEDOR</div>
+
+          <div class="provider">
+            <div class="line">
+              <div class="inline-field wide">
+                <span>Señor(es):</span>
+                <div class="field" data-field="nombre"></div>
+              </div>
+            </div>
+
+            <div class="line">
+              <div class="inline-field">
+                <span>Fecha:</span>
+                <div class="field short" data-field="fecha"></div>
+              </div>
+
+              <div class="inline-field" style="justify-content:flex-end;">
+                ${
+                  isCompra
+                    ? `<span>Orden de compra N°: 0000-</span><div class="number-box" data-field="orden"></div>`
+                    : `<span>N° de Lote: 0000-</span><div class="number-box" data-field="lote"></div>`
+                }
+              </div>
+            </div>
+          </div>
+
+          <div class="items-area">
+            <table>
+              <thead>
+                <tr>
+                  <th class="qty">CANTIDAD</th>
+                  <th>DESCRIPCIÓN</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+
+            <div class="bottom-bar"></div>
+          </div>
+
+          <div class="footer">
+            ${
+              isCompra
+                ? `
+                  <div class="footer-line">
+                    <span>Recibí conforme:</span>
+                    <div class="sign-line"></div>
+                  </div>
+
+                  <div class="footer-grid">
+                    <div class="signature">
+                      <span>Firma responsable:</span>
+                      <div class="sign-line"></div>
+                    </div>
+
+                    <div class="signature">
+                      <span>Aclaración:</span>
+                      <div class="sign-line"></div>
+                    </div>
+                  </div>
+                `
+                : `
+                  <div class="orden-bottom">
+                    N° de Orden: 0000-<span data-field="orden"></span>
+                  </div>
+
+                  <div class="footer-grid">
+                    <div class="signature">
+                      <span>Firma responsable:</span>
+                      <div class="sign-line"></div>
+                    </div>
+
+                    <div class="signature">
+                      <span>Aclaración:</span>
+                      <div class="sign-line"></div>
+                    </div>
+                  </div>
+                `
+            }
+          </div>
+        </div>
+      `;
+
+      page.querySelectorAll('[data-field="nombre"]').forEach(el => el.textContent = data.nombre || "");
+      page.querySelectorAll('[data-field="fecha"]').forEach(el => el.textContent = data.fecha || "");
+      page.querySelectorAll('[data-field="orden"]').forEach(el => el.textContent = data.orden || "");
+      page.querySelectorAll('[data-field="lote"]').forEach(el => el.textContent = data.lote || "");
+
+      const tbody = page.querySelector("tbody");
+      const totalRows = 18;
+
+      for (let i = 0; i < totalRows; i++) {
+        const item = items[i] || { cantidad: "", descripcion: "" };
+
+        const tr = document.createElement("tr");
+
+        const tdCantidad = document.createElement("td");
+        tdCantidad.className = "qty";
+        tdCantidad.textContent = item.cantidad || "";
+
+        const tdDescripcion = document.createElement("td");
+        tdDescripcion.textContent = item.descripcion || "";
+
+        tr.appendChild(tdCantidad);
+        tr.appendChild(tdDescripcion);
+        tbody.appendChild(tr);
+      }
+
+      return page;
+    }
+
+    const container = document.getElementById("documents");
+
+    container.appendChild(createPage({
+      tipo: "compra",
+      copia: "ORIGINAL"
+    }));
+
+    container.appendChild(createPage({
+      tipo: "ingreso",
+      copia: "ORIGINAL"
+    }));
+
+    container.appendChild(createPage({
+      tipo: "ingreso",
+      copia: "DUPLICADO"
+    }));
+  </script>
+
+</body>
+</html>
