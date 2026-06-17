@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -89,7 +90,7 @@
     }
 
     .number {
-      font-size: 10.5pt;
+      font-size: 10pt;
       font-weight: 800;
       text-align: left;
       letter-spacing: .2px;
@@ -99,7 +100,7 @@
       position: absolute;
       z-index: 2;
       color: #111;
-      font-size: 8.8pt;
+      font-size: 8.6pt;
       line-height: 1;
       font-weight: 700;
       height: 4.7mm;
@@ -121,13 +122,230 @@
       text-align: left;
     }
 
+
+    body.inicio-activo {
+      overflow: hidden;
+    }
+
+    body.inicio-activo .toolbar {
+      display: none;
+    }
+
+    .remito-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      overflow-y: auto;
+      background:
+        radial-gradient(circle at top right, rgba(255, 101, 0, .20), transparent 38%),
+        linear-gradient(180deg, #111111 0%, #070707 100%);
+      color: #ffffff;
+    }
+
+    .remito-gate.is-hidden {
+      display: none;
+    }
+
+    .gate-card {
+      width: min(430px, 100%);
+      overflow: hidden;
+      border: 1px solid #7f3100;
+      border-radius: 22px;
+      background: #111111;
+      box-shadow:
+        0 24px 70px rgba(0, 0, 0, .55),
+        0 0 0 1px rgba(255, 101, 0, .07) inset;
+    }
+
+    .gate-head {
+      padding: 22px 22px 19px;
+      border-bottom: 1px solid #2b2b2b;
+      background: linear-gradient(135deg, #2d0e00 0%, #641f00 100%);
+    }
+
+    .gate-kicker {
+      margin: 0 0 8px;
+      color: #ffb27d;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .gate-title {
+      margin: 0;
+      color: #ffffff;
+      font-size: 27px;
+      line-height: 1.1;
+      font-weight: 900;
+    }
+
+    .gate-subtitle {
+      margin: 9px 0 0;
+      color: #e7c4af;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .gate-body {
+      padding: 19px 20px 21px;
+    }
+
+    .gate-summary {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 17px;
+    }
+
+    .gate-summary-card {
+      min-width: 0;
+      padding: 12px;
+      border: 1px solid #303030;
+      border-radius: 12px;
+      background: #181818;
+    }
+
+    .gate-summary-card.full {
+      grid-column: 1 / -1;
+    }
+
+    .gate-label {
+      display: block;
+      margin-bottom: 4px;
+      color: #ff7900;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: .8px;
+      text-transform: uppercase;
+    }
+
+    .gate-value {
+      display: block;
+      overflow: hidden;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .gate-value.lote {
+      color: #ff7900;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 18px;
+    }
+
+    .gate-actions {
+      display: grid;
+      gap: 10px;
+    }
+
+    .gate-button {
+      width: 100%;
+      min-height: 50px;
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform .15s ease, filter .15s ease, opacity .15s ease;
+    }
+
+    .gate-button:active {
+      transform: scale(.985);
+    }
+
+    .gate-button:disabled {
+      cursor: wait;
+      opacity: .72;
+    }
+
+    .gate-button.primary {
+      background: #ff6500;
+      color: #ffffff;
+      box-shadow: 0 8px 24px rgba(255, 101, 0, .25);
+    }
+
+    .gate-button.secondary {
+      border: 1px solid #4a4a4a;
+      background: #202020;
+      color: #ffffff;
+    }
+
+    .gate-note {
+      margin: 14px 2px 0;
+      color: #8e8e8e;
+      font-size: 11px;
+      line-height: 1.45;
+      text-align: center;
+    }
+
+    .toolbar {
+      flex-wrap: wrap;
+    }
+
+    .toolbar button.toolbar-primary {
+      background: #ff6500;
+      color: #ffffff;
+    }
+
+    .toolbar button.toolbar-secondary {
+      border: 1px solid #555b66;
+      background: #2d3139;
+      color: #ffffff;
+    }
+
+    @media (max-width: 760px) {
+      .toolbar {
+        gap: 8px;
+        padding: 9px;
+      }
+
+      .toolbar button {
+        flex: 1;
+        min-width: 132px;
+        padding: 10px 12px;
+      }
+
+      .page {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 210 / 297;
+        margin: 10px auto;
+      }
+
+      .gate-card {
+        border-radius: 18px;
+      }
+
+      .gate-head {
+        padding: 19px 18px 17px;
+      }
+
+      .gate-body {
+        padding: 16px;
+      }
+
+      .gate-title {
+        font-size: 24px;
+      }
+    }
+
     @media print {
       body {
         background: white;
       }
 
-      .toolbar {
-        display: none;
+      .toolbar,
+      .remito-gate {
+        display: none !important;
       }
 
       .page {
@@ -140,9 +358,55 @@
   </style>
 </head>
 
-<body>
+<body class="inicio-activo">
+  <section id="inicioRemito" class="remito-gate" aria-label="Acciones del remito">
+    <div class="gate-card">
+      <div class="gate-head">
+        <p class="gate-kicker">Documento preparado</p>
+        <h1 class="gate-title">Remito listo</h1>
+        <p class="gate-subtitle">
+          Podés revisarlo antes de imprimir o abrir directamente el cuadro de impresión.
+        </p>
+      </div>
+
+      <div class="gate-body">
+        <div class="gate-summary">
+          <div class="gate-summary-card full">
+            <span class="gate-label">Proveedor</span>
+            <span id="resumenProveedor" class="gate-value">—</span>
+          </div>
+
+          <div class="gate-summary-card">
+            <span class="gate-label">Lote</span>
+            <span id="resumenLote" class="gate-value lote">0000-0000</span>
+          </div>
+
+          <div class="gate-summary-card">
+            <span class="gate-label">Renglones</span>
+            <span id="resumenItems" class="gate-value">0 productos</span>
+          </div>
+        </div>
+
+        <div class="gate-actions">
+          <button type="button" class="gate-button primary" onclick="imprimirRemito(this)">
+            Imprimir remito
+          </button>
+
+          <button type="button" class="gate-button secondary" onclick="verRemito()">
+            Ver remito
+          </button>
+        </div>
+
+        <p class="gate-note">
+          “Imprimir remito” abre directamente el cuadro de impresión del dispositivo.
+        </p>
+      </div>
+    </div>
+  </section>
+
   <div class="toolbar">
-    <button type="button" onclick="window.print()">Imprimir / Guardar PDF</button>
+    <button type="button" class="toolbar-secondary" onclick="volverAlInicio()">Volver</button>
+    <button type="button" class="toolbar-primary" onclick="imprimirRemito(this)">Imprimir remito</button>
   </div>
 
   <main id="pages"></main>
@@ -171,9 +435,18 @@
 
     function formatDate(value) {
       const clean = String(value || "").trim();
-      const match = clean.match(/^(\d{4})-(\d{2})-(\d{2})/);
-      if (!match) return clean;
-      return match[3] + "/" + match[2] + "/" + match[1];
+      if (!clean) return "";
+
+      const iso = clean.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (iso) return iso[3] + "/" + iso[2] + "/" + iso[1];
+
+      const normal = clean.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/);
+      if (normal) {
+        return normal[1].padStart(2, "0") + "/" +
+          normal[2].padStart(2, "0") + "/" + normal[3];
+      }
+
+      return clean.split(/[ T]/)[0];
     }
 
     function pctX(px) {
@@ -230,6 +503,66 @@
       }
     }
 
+    function actualizarResumenInicial() {
+      const proveedorEl = document.getElementById("resumenProveedor");
+      const loteEl = document.getElementById("resumenLote");
+      const itemsEl = document.getElementById("resumenItems");
+
+      if (proveedorEl) proveedorEl.textContent = data.nombre || "Sin proveedor";
+      if (loteEl) loteEl.textContent = "0000-" + (data.lote || "0000");
+      if (itemsEl) {
+        itemsEl.textContent = items.length + (items.length === 1 ? " producto" : " productos");
+      }
+    }
+
+    function verRemito() {
+      const inicio = document.getElementById("inicioRemito");
+      if (inicio) inicio.classList.add("is-hidden");
+      document.body.classList.remove("inicio-activo");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function volverAlInicio() {
+      const inicio = document.getElementById("inicioRemito");
+      if (inicio) inicio.classList.remove("is-hidden");
+      document.body.classList.add("inicio-activo");
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+
+    function esperarImagenes() {
+      const imagenes = Array.from(document.querySelectorAll(".page img"));
+      return Promise.all(
+        imagenes.map((imagen) => {
+          if (imagen.complete) return Promise.resolve();
+          return new Promise((resolve) => {
+            imagen.addEventListener("load", resolve, { once: true });
+            imagen.addEventListener("error", resolve, { once: true });
+          });
+        })
+      );
+    }
+
+    async function imprimirRemito(button) {
+      const textoOriginal = button ? button.textContent : "";
+
+      if (button) {
+        button.disabled = true;
+        button.textContent = "Preparando impresión...";
+      }
+
+      try {
+        await esperarImagenes();
+        window.print();
+      } finally {
+        if (button) {
+          button.disabled = false;
+          button.textContent = textoOriginal;
+        }
+      }
+    }
+
+    actualizarResumenInicial();
+
     const pages = document.getElementById("pages");
 
     backgrounds.forEach((src, index) => {
@@ -248,14 +581,15 @@
       page.appendChild(img);
 
       if (index === 0) {
-        addText(page, data.nombre, 185, 383, 900, "value");
-        addText(page, data.fecha, 161, 443, 315, "value small");
-        addText(page, data.orden, 947, 443, 80, "value number");
+        // Valores ubicados apenas por encima de las líneas impresas.
+        addText(page, data.nombre, 185, 372, 900, "value");
+        addText(page, data.fecha, 161, 429, 315, "value small");
+        addText(page, data.orden, 956, 429, 80, "value number");
       } else {
-        addText(page, data.nombre, 185, 386, 900, "value");
-        addText(page, data.fecha, 161, 447, 315, "value small");
-        addText(page, data.lote, 855, 447, 90, "value number");
-        addText(page, data.orden, 244, 1473, 80, "value number small");
+        addText(page, data.nombre, 185, 375, 900, "value");
+        addText(page, data.fecha, 161, 433, 315, "value small");
+        addText(page, data.lote, 866, 433, 90, "value number");
+        addText(page, data.orden, 244, 1463, 80, "value number small");
       }
 
       addItems(page, index, items);
