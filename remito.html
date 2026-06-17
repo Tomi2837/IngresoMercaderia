@@ -382,6 +382,11 @@
           </div>
 
           <div class="gate-summary-card">
+            <span class="gate-label">Fecha</span>
+            <span id="resumenFecha" class="gate-value">—</span>
+          </div>
+
+          <div class="gate-summary-card full">
             <span class="gate-label">Renglones</span>
             <span id="resumenItems" class="gate-value">0 productos</span>
           </div>
@@ -424,7 +429,58 @@
     const params = new URLSearchParams(window.location.search);
 
     function getParam(name) {
-      return params.get(name) || "";
+      const exacto = params.get(name);
+      if (exacto !== null) return exacto;
+
+      const buscado = String(name).toLowerCase();
+
+      for (const [clave, valor] of params.entries()) {
+        if (String(clave).toLowerCase() === buscado) {
+          return valor || "";
+        }
+      }
+
+      return "";
+    }
+
+    function getFirstParam(...names) {
+      for (const name of names) {
+        const value = getParam(name);
+        if (String(value).trim() !== "") return value;
+      }
+      return "";
+    }
+
+    function parseKeyData(keyValue) {
+      const key = String(keyValue || "").trim();
+
+      const result = {
+        proveedor: "",
+        fechaISO: "",
+        fechaCompleta: ""
+      };
+
+      if (!key) return result;
+
+      const matchFecha = key.match(/(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})/);
+
+      if (matchFecha) {
+        const [, anio, mes, dia, hora, minuto, segundo] = matchFecha;
+
+        result.fechaISO = `${anio}-${mes}-${dia} ${hora}:${minuto}:${segundo}`;
+        result.fechaCompleta = `${dia}/${mes}/${anio} ${hora}:${minuto}`;
+
+        const posicionFecha = matchFecha.index ?? -1;
+        let proveedor = posicionFecha >= 0 ? key.slice(0, posicionFecha) : "";
+
+        proveedor = proveedor
+          .replace(/[♦+|\-_\s]+$/g, "")
+          .trim();
+
+        result.proveedor = proveedor;
+      }
+
+      return result;
     }
 
     function pad4(value) {
@@ -447,6 +503,32 @@
       }
 
       return clean.split(/[ T]/)[0];
+    }
+
+    function formatDateTime(value) {
+      const clean = String(value || "").trim();
+      if (!clean) return "";
+
+      const iso = clean.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/);
+
+      if (iso) {
+        const [, anio, mes, dia, hora, minuto] = iso;
+        return hora && minuto
+          ? `${dia}/${mes}/${anio} ${hora}:${minuto}`
+          : `${dia}/${mes}/${anio}`;
+      }
+
+      const normal = clean.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})(?:[ ,T]+(\d{1,2}):(\d{2}))?/);
+
+      if (normal) {
+        const [, dia, mes, anio, hora, minuto] = normal;
+        const fecha = `${dia.padStart(2, "0")}/${mes.padStart(2, "0")}/${anio}`;
+        return hora && minuto
+          ? `${fecha} ${hora.padStart(2, "0")}:${minuto}`
+          : fecha;
+      }
+
+      return clean;
     }
 
     function pctX(px) {
@@ -482,11 +564,27 @@
       }
     }
 
+    const keyValue = getFirstParam("key", "clave", "idKey");
+    const keyData = parseKeyData(keyValue);
+
+    const fechaRaw =
+      getFirstParam("fecha", "fechaIngreso", "fecha_ingreso") ||
+      keyData.fechaISO;
+
     const data = {
-      nombre: getParam("nombre") || getParam("proveedor") || getParam("cliente"),
-      fecha: formatDate(getParam("fecha")),
-      orden: pad4(getParam("orden") || getParam("IdUnico") || getParam("idOrden") || getParam("ordenCompra")),
-      lote: pad4(getParam("lote") || getParam("IdLote") || getParam("idLote") || getParam("numeroLote"))
+      nombre:
+        getFirstParam("nombre", "proveedor", "cliente", "senores") ||
+        keyData.proveedor,
+      fecha: formatDate(fechaRaw),
+      fechaCompleta:
+        formatDateTime(fechaRaw) ||
+        keyData.fechaCompleta,
+      orden: pad4(
+        getFirstParam("orden", "IdUnico", "idOrden", "ordenCompra")
+      ),
+      lote: pad4(
+        getFirstParam("lote", "IdLote", "idLote", "numeroLote")
+      )
     };
 
     const items = [];
@@ -506,12 +604,25 @@
     function actualizarResumenInicial() {
       const proveedorEl = document.getElementById("resumenProveedor");
       const loteEl = document.getElementById("resumenLote");
+      const fechaEl = document.getElementById("resumenFecha");
       const itemsEl = document.getElementById("resumenItems");
 
-      if (proveedorEl) proveedorEl.textContent = data.nombre || "Sin proveedor";
-      if (loteEl) loteEl.textContent = "0000-" + (data.lote || "0000");
+      if (proveedorEl) {
+        proveedorEl.textContent = data.nombre || "Sin proveedor";
+      }
+
+      if (loteEl) {
+        loteEl.textContent = "0000-" + (data.lote || "0000");
+      }
+
+      if (fechaEl) {
+        fechaEl.textContent = data.fechaCompleta || data.fecha || "Sin fecha";
+      }
+
       if (itemsEl) {
-        itemsEl.textContent = items.length + (items.length === 1 ? " producto" : " productos");
+        itemsEl.textContent =
+          items.length +
+          (items.length === 1 ? " producto" : " productos");
       }
     }
 
