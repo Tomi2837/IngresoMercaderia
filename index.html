@@ -90,7 +90,7 @@
     }
 
     .number {
-      font-size: 10.5pt;
+      font-size: 10pt;
       font-weight: 800;
       text-align: left;
       letter-spacing: .2px;
@@ -100,7 +100,7 @@
       position: absolute;
       z-index: 2;
       color: #111;
-      font-size: 8.8pt;
+      font-size: 8.6pt;
       line-height: 1;
       font-weight: 700;
       height: 4.7mm;
@@ -172,9 +172,18 @@
 
     function formatDate(value) {
       const clean = String(value || "").trim();
-      const match = clean.match(/^(\d{4})-(\d{2})-(\d{2})/);
-      if (!match) return clean;
-      return match[3] + "/" + match[2] + "/" + match[1];
+      if (!clean) return "";
+
+      const iso = clean.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (iso) return iso[3] + "/" + iso[2] + "/" + iso[1];
+
+      const normal = clean.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/);
+      if (normal) {
+        return normal[1].padStart(2, "0") + "/" +
+          normal[2].padStart(2, "0") + "/" + normal[3];
+      }
+
+      return clean.split(/[ T]/)[0];
     }
 
     function pctX(px) {
@@ -249,14 +258,15 @@
       page.appendChild(img);
 
       if (index === 0) {
-        addText(page, data.nombre, 185, 383, 900, "value");
-        addText(page, data.fecha, 161, 443, 315, "value small");
-        addText(page, data.orden, 947, 443, 80, "value number");
+        // Valores ubicados apenas por encima de las líneas impresas.
+        addText(page, data.nombre, 185, 372, 900, "value");
+        addText(page, data.fecha, 161, 429, 315, "value small");
+        addText(page, data.orden, 956, 429, 80, "value number");
       } else {
-        addText(page, data.nombre, 185, 386, 900, "value");
-        addText(page, data.fecha, 161, 447, 315, "value small");
-        addText(page, data.lote, 855, 447, 90, "value number");
-        addText(page, data.orden, 244, 1473, 80, "value number small");
+        addText(page, data.nombre, 185, 375, 900, "value");
+        addText(page, data.fecha, 161, 433, 315, "value small");
+        addText(page, data.lote, 866, 433, 90, "value number");
+        addText(page, data.orden, 244, 1463, 80, "value number small");
       }
 
       addItems(page, index, items);
